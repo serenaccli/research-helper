@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Paper View{% endblock %}
+{% block content %}
+<section class="hero paper-hero">
+  <div class="hero-copy">
+    <p class="eyebrow">Paper drill-down</p>
+    <h1 class="paper-hero-title">{{ paper.title }}</h1>
+    <div class="hero-meta-row">
+      <span class="hero-chip">{{ paper.publication_year }}</span>
+      <span class="hero-chip">{{ paper.venue }}</span>
+      <span class="hero-chip">{{ paper.authors }}</span>
+    </div>
+    {% if paper.community_profile %}
+    <p class="current-corpus">This paper sits in <strong>{{ paper.community_profile.label }}</strong> (Community {{ paper.community }}).</p>
+    <div class="insight-banner">
+      <strong>Quick take</strong>
+      <span>{{ paper.community_profile.summary }}</span>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="grid split">
+  <article class="panel">
+    <p class="mini-label">Abstract</p>
+    <div class="abstract-body">
+      <p>{{ paper.abstract }}</p>
+    </div>
+  </article>
+  <article class="panel">
+    <p class="mini-label">Position in the field</p>
+    <div class="stats-grid">
+      <div class="stat-card"><span class="metric-label">Community</span><span class="metric-inline">{{ paper.community }}</span></div>
+      {% if paper.community_profile %}
+      <div class="stat-card"><span class="metric-label">Community label</span><span class="metric-inline">{{ paper.community_profile.label }}</span></div>
+      {% endif %}
+      <div class="stat-card"><span class="metric-label">Semantic novelty</span><span class="metric-inline">{{ "%.2f"|format(paper.semantic_novelty) }}</span></div>
+      <div class="stat-card"><span class="metric-label">Early citations</span><span class="metric-inline">{{ paper.early_citations_2y }}</span></div>
+      <div class="stat-card"><span class="metric-label">Internal indegree</span><span class="metric-inline">{{ paper.internal_indegree }}</span></div>
+      <div class="stat-card"><span class="metric-label">Internal outdegree</span><span class="metric-inline">{{ paper.internal_outdegree }}</span></div>
+      <div class="stat-card"><span class="metric-label">Pagerank</span><span class="metric-inline">{{ "%.4f"|format(paper.pagerank) }}</span></div>
+      <div class="stat-card"><span class="metric-label">Within-community reference rate</span><span class="metric-inline">{{ "%.2f"|format(paper.within_community_reference_rate) }}</span></div>
+      <div class="stat-card"><span class="metric-label">Bridge score</span><span class="metric-inline">{{ "%.2f"|format(paper.bridge_score) }}</span></div>
+      <div class="stat-card"><span class="metric-label">Reference count in corpus</span><span class="metric-inline">{{ paper.reference_count }}</span></div>
+    </div>
+  </article>
+</section>
+
+<section class="grid split">
+  <article class="panel">
+    <p class="mini-label">Method signal</p>
+    <div class="pill-row">
+      <span class="pill">Machine learning: {{ paper.machine_learning }}</span>
+      <span class="pill">Statistical inference: {{ paper.statistical_inference }}</span>
+      <span class="pill">Experimental: {{ paper.experimental_clinical }}</span>
+      <span class="pill">Observational: {{ paper.observational_survey }}</span>
+      <span class="pill">Simulation: {{ paper.simulation_computational }}</span>
+    </div>
+    <p class="small-note">These counts come from transparent lexicon matches in the title and abstract, so they are interpretable but imperfect.</p>
+  </article>
+  <article class="panel">
+    <p class="mini-label">Community context</p>
+    {% if paper.community_profile %}
+    <h2 class="section-title">{{ paper.community_profile.label }}</h2>
+    <p>{{ paper.community_profile.summary }}</p>
+    <div class="community-meta">
+      <div><strong>Top concepts</strong><span>{{ paper.community_profile.top_concepts }}</span></div>
+      <div><strong>Typical venues</strong><span>{{ paper.community_profile.top_venues }}</span></div>
+      <div><strong>Dominant method style</strong><span>{{ paper.community_profile.dominant_method }}</span></div>
+    </div>
+    {% else %}
+    <ul class="warning-list">
+      <li>Understanding how one paper sits inside the field rather than labeling the paper itself as biased.</li>
+      <li>Checking whether it is foundational, bridging, or unusually novel relative to nearby work.</li>
+      <li>Building balanced reading lists across communities instead of staying inside one citation cluster.</li>
+    </ul>
+    {% endif %}
+  </article>
+</section>
+{% endblock %}

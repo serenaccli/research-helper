@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% block title %}Student View{% endblock %}
+{% block content %}
+<section class="hero student-hero">
+  <div class="hero-copy">
+    <p class="eyebrow">👨‍🎓 Student View</p>
+    <h1>Map the field before you drown in papers.</h1>
+    <p class="hero-text">Use this page to build a balanced reading list, see how communities cite one another, and avoid literature reviews that accidentally stay inside one narrow cluster.</p>
+    <p class="current-corpus">Current corpus: <strong>{{ corpus.summary.query }}</strong> · {{ corpus.summary.n_papers }} papers · {{ corpus.summary.n_communities }} communities</p>
+  </div>
+</section>
+
+<section class="panel form-panel">
+  <p class="mini-label">Create your own corpus</p>
+  <h2>Swap out this example topic for your own</h2>
+  <p>Students are not limited to the machine-learning corpus. Generate a new literature set from any topic query and jump straight into a student-friendly reading guide.</p>
+  <form class="corpus-form generating-form" method="post" action="{{ url_for('generate_corpus') }}">
+    <label>
+      <span>Topic or query</span>
+      <input type="text" name="query" placeholder="e.g. urban heat islands" required>
+    </label>
+    <label>
+      <span>Corpus size</span>
+      <input type="number" name="n_works" min="25" max="500" value="120" required>
+    </label>
+    <input type="hidden" name="audience" value="students">
+    <button class="button" type="submit" data-default-label="Generate student corpus" data-loading-label="Generating corpus...">Generate student corpus</button>
+  </form>
+  <p class="small-note">Try narrow academic phrases for cleaner results. Broader phrases often mix multiple subfields together.</p>
+  <p class="small-note form-status" hidden>Pulling papers from OpenAlex and computing the metrics locally. This can take a minute for larger corpora.</p>
+</section>
+
+<section class="panel">
+  <p class="mini-label">First hour plan</p>
+  <h2>How to use this corpus without getting lost</h2>
+  <div class="mission-grid">
+    {% for mission in corpus.student_missions %}
+    <article class="mission-card">
+      <strong>{{ mission.title }}</strong>
+      <p>{{ mission.detail }}</p>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="grid split">
+  <article class="panel">
+    <p class="mini-label">🗺️ Map the field</p>
+    <h2>Community citation map</h2>
+    <img class="wide-figure" src="{{ url_for('community_map', slug=corpus.slug) }}" alt="Community citation map">
+    <p class="caption">Each square shows how often one community cites another. Read across the off-diagonal if you want a broader review.</p>
+  </article>
+  <article class="panel">
+    <p class="mini-label">⚠️ Literature review warnings</p>
+    <h2>Where students can go wrong</h2>
+    <ul class="warning-list">
+      {% for warning in corpus.warnings %}
+      <li>{{ warning }}</li>
+      {% endfor %}
+    </ul>
+    <div class="explain-box">
+      <h3>Plain-language metric guide</h3>
+      <p><strong>Citation homophily</strong> asks whether communities mostly cite themselves.</p>
+      <p><strong>Method monoculture</strong> asks whether a community leans too heavily on one style of method language.</p>
+      <p><strong>Novelty suppression</strong> asks whether unusual papers get slower early recognition.</p>
+    </div>
+  </article>
+</section>
+
+<section class="panel">
+  <p class="mini-label">Starter kit</p>
+  <h2>A seven-paper path into the field</h2>
+  <div class="starter-grid">
+    {% for item in corpus.starter_kit %}
+    <a class="reading-item starter-item" href="{{ url_for('paper_view', slug=corpus.slug, paper_index=item.paper_index) }}">
+      <span class="pill">{{ item.stage }}</span>
+      <strong>{{ item.title }}</strong>
+      <span>{{ item.publication_year }} · Community {{ item.community }} · {{ item.venue }}</span>
+      <p class="small-note">{{ item.rationale }}</p>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="panel">
+  <p class="mini-label">📖 What the communities mean</p>
+  <h2>Cluster guide for this corpus</h2>
+  <div class="community-grid">
+    {% for community in corpus.community_profiles %}
+    <article class="community-card">
+      <div class="community-head">
+        <span class="pill">Community {{ community.community }}</span>
+        <span class="community-name">{{ community.label }}</span>
+      </div>
+      <p>{{ community.summary }}</p>
+      <div class="community-meta">
+        <div><strong>Top concepts</strong><span>{{ community.top_concepts }}</span></div>
+        <div><strong>Typical venues</strong><span>{{ community.top_venues }}</span></div>
+        <div><strong>Size</strong><span>{{ community.size }} papers</span></div>
+      </div>
+      <a class="reading-item compact" href="{{ url_for('paper_view', slug=corpus.slug, paper_index=community.representative_paper_index) }}">
+        <strong>Representative paper</strong>
+        <span>{{ community.representative_title }}</span>
+      </a>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="grid three-up">
+  <article class="panel">
+    <p class="mini-label">📚 Reading-list builder</p>
+    <h2>Start with the field’s foundations</h2>
+    <div class="reading-list">
+      {% for row in corpus.foundational_list.to_dict('records') %}
+      <a class="reading-item" href="{{ url_for('paper_view', slug=corpus.slug, paper_index=row.paper_index) }}">
+        <strong>{{ row.title }}</strong>
+        <span>{{ row.publication_year }} · Community {{ row.community }} · {{ row.venue }}</span>
+      </a>
+      {% endfor %}
+    </div>
+  </article>
+  <article class="panel">
+    <p class="mini-label">🌉 Reading-list builder</p>
+    <h2>Then read bridge papers</h2>
+    <div class="reading-list">
+      {% for row in corpus.bridge_list.to_dict('records') %}
+      <a class="reading-item" href="{{ url_for('paper_view', slug=corpus.slug, paper_index=row.paper_index) }}">
+        <strong>{{ row.title }}</strong>
+        <span>{{ row.publication_year }} · Community {{ row.community }} · bridge {{ "%.2f"|format(row.bridge_score) }}</span>
+      </a>
+      {% endfor %}
+    </div>
+  </article>
+  <article class="panel">
+    <p class="mini-label">✨ Reading-list builder</p>
+    <h2>Finish with novel outliers</h2>
+    <div class="reading-list">
+      {% for row in corpus.novel_list.to_dict('records') %}
+      <a class="reading-item" href="{{ url_for('paper_view', slug=corpus.slug, paper_index=row.paper_index) }}">
+        <strong>{{ row.title }}</strong>
+        <span>{{ row.publication_year }} · Community {{ row.community }} · novelty {{ "%.2f"|format(row.semantic_novelty) }}</span>
+      </a>
+      {% endfor %}
+    </div>
+  </article>
+</section>
+{% endblock %}

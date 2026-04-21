@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Epistemic Bias Analyzer{% endblock %}</title>
+    <script>
+      (function () {
+        const savedTheme = localStorage.getItem("eba-theme");
+        document.documentElement.setAttribute("data-theme", savedTheme || "dark");
+      })();
+    </script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <script defer src="{{ url_for('static', filename='app.js') }}"></script>
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="site-header">
+        <a class="brand" href="{{ url_for('home') }}">
+          <span class="brand-kicker">Epistemic Bias Analyzer</span>
+          <span class="brand-title">Literature maps</span>
+        </a>
+        <nav class="site-nav">
+          <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle theme">
+            <span class="theme-toggle-track">
+              <span class="theme-toggle-thumb"></span>
+            </span>
+            <span class="theme-toggle-label">Dark mode</span>
+          </button>
+          {% if corpus %}
+          <a href="{{ url_for('workspace_view', slug=corpus.slug) }}">Workspace</a>
+          {% if network_endpoint %}
+          <a href="{{ url_for(network_endpoint, slug=corpus.slug) }}">Connected Graph</a>
+          {% else %}
+          <a href="{{ url_for('researcher_network_view', slug=corpus.slug) }}">Connected Graph</a>
+          {% endif %}
+          {% endif %}
+        </nav>
+      </header>
+      <main>
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </body>
+</html>

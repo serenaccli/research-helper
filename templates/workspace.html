@@ -1,0 +1,220 @@
+{% extends "base.html" %}
+{% block title %}Corpus Workspace{% endblock %}
+{% block content %}
+<section class="hero workspace-hero">
+  <div class="hero-copy">
+    <p class="eyebrow">Corpus Workspace</p>
+    <h1>{{ corpus.summary.query }}</h1>
+    <p class="hero-text">One workspace for orientation, literature review building, opportunity spotting, and cluster interpretation.</p>
+    <p class="current-corpus">Current corpus: <strong>{{ corpus.summary.query }}</strong> · {{ corpus.summary.n_papers }} papers · {{ corpus.summary.n_communities }} communities</p>
+  </div>
+
+  <div class="hero-dual-grid">
+    <div class="hero-track">
+      <span class="hero-track-label">Student track</span>
+      <p>Start with a guided reading path, community explanations, and warnings about narrow literature reviews.</p>
+    </div>
+    <div class="hero-track">
+      <span class="hero-track-label">Research track</span>
+      <p>Move from field overview to opportunity radar, novelty leads, and structural questions worth probing.</p>
+    </div>
+  </div>
+</section>
+
+<section class="panel form-panel">
+  <p class="mini-label">Generate another corpus</p>
+  <h2>Swap topics without leaving the workspace</h2>
+  <form class="corpus-form generating-form" method="post" action="{{ url_for('generate_corpus') }}">
+    <label>
+      <span>Topic or query</span>
+      <input type="text" name="query" placeholder="e.g. education policy" required>
+    </label>
+    <label>
+      <span>Corpus size</span>
+      <input type="number" name="n_works" min="25" max="500" value="150" required>
+    </label>
+    <button class="button" type="submit" data-default-label="Generate corpus" data-loading-label="Generating corpus...">Generate corpus</button>
+  </form>
+  <p class="small-note form-status" hidden>Generating a new bounded corpus and rebuilding the workspace locally.</p>
+</section>
+
+<section class="grid metrics-grid">
+  {% for card in corpus.metrics_cards %}
+  <article class="panel metric-card">
+    <p class="mini-label">{{ card.label }}</p>
+    <div class="big-number">{{ card.value }}</div>
+    <p>{{ card.hint }}</p>
+  </article>
+  {% endfor %}
+</section>
+
+<section class="flow-stack">
+  <article class="panel">
+    <p class="mini-label">Student first hour</p>
+    <h2>How to enter the field fast</h2>
+    <div class="mission-grid">
+      {% for mission in corpus.student_missions %}
+      <article class="mission-card">
+        <strong>{{ mission.title }}</strong>
+        <p>{{ mission.detail }}</p>
+      </article>
+      {% endfor %}
+    </div>
+  </article>
+  <article class="panel">
+    <p class="mini-label">Research opportunity radar</p>
+    <h2>Promising directions to investigate</h2>
+    <div class="mission-grid">
+      {% for item in corpus.opportunity_radar %}
+      <article class="mission-card">
+        <span class="pill">{{ item.tag }}</span>
+        <strong>{{ item.title }}</strong>
+        <p>{{ item.detail }}</p>
+      </article>
+      {% endfor %}
+    </div>
+  </article>
+  <article class="panel">
+    <p class="mini-label">Corpus headlines</p>
+    <h2>What stands out immediately</h2>
+    <div class="mission-grid compact-missions">
+      {% for headline in corpus.corpus_headlines %}
+      <article class="mission-card">
+        <p>{{ headline }}</p>
+      </article>
+      {% endfor %}
+    </div>
+  </article>
+</section>
+
+<section class="flow-stack">
+  <article class="panel">
+    <p class="mini-label">Field map</p>
+    <h2>Community citation map</h2>
+    <img class="wide-figure" src="{{ url_for('community_map', slug=corpus.slug) }}" alt="Community citation map">
+    <p class="caption">Diagonal concentration indicates inward citation. Off-diagonal traffic points to boundary crossing and bridge-building.</p>
+  </article>
+  <article class="panel">
+    <p class="mini-label">Review risks</p>
+    <h2>Warnings and blind spots</h2>
+    <ul class="warning-list">
+      {% for warning in corpus.warnings %}
+      <li>{{ warning }}</li>
+      {% endfor %}
+    </ul>
+    <div class="table-wrap narrow-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Community</th>
+            <th>Signal</th>
+            <th>Inward</th>
+            <th>Monoculture</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in corpus.blind_spots.to_dict('records') %}
+          <tr>
+            <td>{{ row.community }}</td>
+            <td><span class="badge">{{ row.signal }}</span></td>
+            <td>{{ "%.2f"|format(row.inward_citation_rate) }}</td>
+            <td>{{ "%.2f"|format(row.methodological_monoculture) }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </article>
+</section>
+
+<section class="panel">
+  <p class="mini-label">Community guide</p>
+  <h2>What each cluster appears to represent</h2>
+  <div class="community-grid">
+    {% for community in corpus.community_profiles %}
+    <article class="community-card">
+      <div class="community-head">
+        <span class="pill">Community {{ community.community }}</span>
+        <span class="community-name">{{ community.label }}</span>
+      </div>
+      <p>{{ community.summary }}</p>
+      <div class="community-meta">
+        <div><strong>Top concepts</strong><span>{{ community.top_concepts }}</span></div>
+        <div><strong>Typical venues</strong><span>{{ community.top_venues }}</span></div>
+        <div><strong>Dominant method</strong><span>{{ community.dominant_method }}</span></div>
+      </div>
+      <a class="reading-item compact" href="{{ url_for('paper_view', slug=corpus.slug, paper_index=community.representative_paper_index) }}">
+        <strong>Representative paper</strong>
+        <span>{{ community.representative_title }}</span>
+      </a>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="flow-stack">
+  <article class="panel">
+    <p class="mini-label">Starter kit</p>
+    <h2>A seven-paper path into the field</h2>
+    <div class="starter-grid">
+      {% for item in corpus.starter_kit %}
+      <a class="reading-item starter-item" href="{{ url_for('paper_view', slug=corpus.slug, paper_index=item.paper_index) }}">
+        <span class="pill">{{ item.stage }}</span>
+        <strong>{{ item.title }}</strong>
+        <span>{{ item.publication_year }} · Community {{ item.community }} · {{ item.venue }}</span>
+        <p class="small-note">{{ item.rationale }}</p>
+      </a>
+      {% endfor %}
+    </div>
+  </article>
+  <article class="panel">
+    <p class="mini-label">Under-recognized novelty</p>
+    <h2>Papers worth a second look</h2>
+    <div class="paper-grid compact-grid">
+      {% for row in corpus.under_recognized.to_dict('records') %}
+      <a class="paper-card" href="{{ url_for('paper_view', slug=corpus.slug, paper_index=row.paper_index) }}">
+        <span class="paper-year">{{ row.publication_year }}</span>
+        <h3>{{ row.title }}</h3>
+        <p>{{ row.venue }}</p>
+        <div class="pill-row">
+          <span class="pill">Community {{ row.community }}</span>
+          <span class="pill pill-rose">Novelty {{ "%.2f"|format(row.semantic_novelty) }}</span>
+        </div>
+        <p class="small-note">{{ row.explanation }}</p>
+      </a>
+      {% endfor %}
+    </div>
+  </article>
+</section>
+
+<section class="panel">
+  <p class="mini-label">Paper browser</p>
+  <h2>Browse high-signal papers</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Title</th>
+          <th>Year</th>
+          <th>Community</th>
+          <th>Novelty</th>
+          <th>Pagerank</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in corpus.papers.sort_values(['pagerank', 'semantic_novelty'], ascending=False).head(20).to_dict('records') %}
+        <tr>
+          <td>{{ row.title }}</td>
+          <td>{{ row.publication_year }}</td>
+          <td>{{ row.community }}</td>
+          <td>{{ "%.2f"|format(row.semantic_novelty) }}</td>
+          <td>{{ "%.4f"|format(row.pagerank) }}</td>
+          <td><a href="{{ url_for('paper_view', slug=corpus.slug, paper_index=row.paper_index) }}">Open</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

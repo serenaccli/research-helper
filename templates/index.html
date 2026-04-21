@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% set corpus = none %}
+{% block title %}Corpus Browser{% endblock %}
+{% block content %}
+<section class="hero hero-landing">
+  <div class="hero-copy">
+    <p class="hero-badge">Define your topic</p>
+    <h1>Define your topic, generate a corpus, then inspect structure.</h1>
+    <p class="hero-text">Use a single control panel to focus your query, choose corpus size, and open the map in student or researcher mode.</p>
+  </div>
+
+  <form class="hero-form generating-form" method="post" action="{{ url_for('generate_corpus') }}">
+    {% if error %}
+    <p class="form-error">{{ error }}</p>
+    {% endif %}
+    <label class="hero-search">
+      <span class="sr-only">Topic or query</span>
+      <input type="text" name="query" placeholder="Search a topic, method, paper title, or DOI" required>
+      <button class="button button-primary" type="submit" data-default-label="Generate corpus" data-loading-label="Generating corpus...">Generate corpus</button>
+    </label>
+    <div class="query-guidance">
+      <p>Example queries: <strong>climate adaptation</strong>, <strong>machine learning fairness</strong>, <strong>technology adoption in cities</strong>.</p>
+    </div>
+    <div class="hero-fields">
+      <label>
+        <span>Corpus size</span>
+        <input type="number" name="n_works" min="25" max="500" value="150" required>
+      </label>
+    </div>
+    <p class="small-note">Small (50): focused overview · Medium (150): balanced field map · Large (300+): comprehensive but noisier.</p>
+    <p class="small-note form-status" hidden>Generation started. Stay on this page while the app prepares the new corpus.</p>
+  </form>
+
+  <div class="workflow-summary grid four-up">
+    <div class="workflow-step">
+      <span class="step-number">1</span>
+      <strong>Define topic</strong>
+      <p>Start with a focused query and set corpus size.</p>
+    </div>
+    <div class="workflow-step">
+      <span class="step-number">2</span>
+      <strong>Generate corpus</strong>
+      <p>Build a field map and open it in the chosen view.</p>
+    </div>
+    <div class="workflow-step">
+      <span class="step-number">3</span>
+      <strong>Inspect structure</strong>
+      <p>Review clusters, citation links, and community signals.</p>
+    </div>
+    <div class="workflow-step">
+      <span class="step-number">4</span>
+      <strong>Build reading list</strong>
+      <p>Collect and export key papers for learning and review.</p>
+    </div>
+  </div>
+</section>
+
+<section class="grid split">
+  <article class="panel spotlight-panel">
+    <p class="mini-label">For students</p>
+    <h2>Turn a topic into a readable field map</h2>
+    <ul class="warning-list">
+      <li>Generate a corpus from your dissertation or seminar topic.</li>
+      <li>See what the major communities are and what they actually talk about.</li>
+      <li>Build a balanced reading path with foundations, bridges, and outliers.</li>
+      <li>Avoid literature reviews that accidentally stay inside one citation bubble.</li>
+    </ul>
+  </article>
+  <article class="panel spotlight-panel">
+    <p class="mini-label">For aspiring researchers</p>
+    <h2>Move from field overview to possible contribution</h2>
+    <ul class="warning-list">
+      <li>Spot inward-looking communities that may need outside perspectives.</li>
+      <li>Find novel papers that look under-recognized relative to their ideas.</li>
+      <li>Identify bridge papers that connect otherwise separated clusters.</li>
+      <li>Turn structural signals into hypotheses for a stronger research question.</li>
+    </ul>
+  </article>
+</section>
+
+<section class="panel available-corpora-panel">
+  <div class="panel-heading">
+    <div class="panel-heading-top">
+      <h2>Inspect saved corpora</h2>
+      <span class="mini-label stats-pill">{{ stats.saved }} saved</span>
+    </div>
+    <p class="hero-text">Open one of the previously generated corpora to explore citation structure and community breakdown.</p>
+    {% if stats.saved > 0 %}
+    <div class="corpus-summary-row">
+      <div><strong>{{ stats.papers }}</strong> papers</div>
+      <div><strong>{{ stats.communities }}</strong> communities</div>
+      <div><strong>{{ stats.saved }}</strong> corpora</div>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="grid two-up">
+  {% for item in corpora %}
+  <article class="panel corpus-card">
+    <div class="corpus-card-header">
+      <div class="corpus-card-meta">
+        <span class="mini-label">Available corpus</span>
+        <span class="corpus-status">Available</span>
+      </div>
+      <h2>{{ item.label }}</h2>
+      <p class="corpus-caption">Slug: {{ item.slug }}</p>
+    </div>
+    <div class="metric-row corpus-metrics">
+      <div class="metric-block">
+        <span class="metric">{{ item.n_papers }}</span>
+        <span class="metric-label">papers</span>
+      </div>
+      <div class="metric-block">
+        <span class="metric">{{ item.n_communities }}</span>
+        <span class="metric-label">communities</span>
+      </div>
+      <div class="metric-block">
+        <span class="metric">{{ item.citation_homophily }}</span>
+        <span class="metric-label">homophily</span>
+      </div>
+    </div>
+    <div class="action-row corpus-actions">
+      <a class="button" href="{{ url_for('workspace_view', slug=item.slug) }}">Open workspace</a>
+      <a class="button button-secondary" href="{{ url_for('student_network_view', slug=item.slug) }}">Graph</a>
+      <form class="delete-form" method="post" action="{{ url_for('delete_corpus', slug=item.slug) }}">
+        <button class="button button-delete" type="submit">Delete</button>
+      </form>
+    </div>
+  </article>
+  {% else %}
+  <article class="panel">
+    <h2>No corpora found yet</h2>
+    <p>Run <code>python3 run_analysis.py --query "machine learning fairness" --n-works 250</code> first, then refresh this page.</p>
+  </article>
+  {% endfor %}
+</section>
+{% endblock %}

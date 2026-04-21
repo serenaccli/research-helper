@@ -1,0 +1,15 @@
+.DS_Store
+__pycache__/
+.pytest_cache/
+.venv/
+venv/
+*.pyc
+*.pyo
+*.pyd
+
+# Local run artifacts
+outputs/
+
+# OS/editor noise
+.idea/
+.vscode/
